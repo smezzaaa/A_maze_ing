@@ -1,12 +1,13 @@
 class Cell():
-    def __init__(self, x: int, y: int, walls: dict[str, bool]):
+    def __init__(self, x: int, y: int, walls: list, available: bool):
         self.x = x
         self.y = y
         self.walls = walls
+        self.available = available
 
     def ft_visited(self) -> bool:
-        for x in self.walls.values():
-            if x != True:
+        for x in self.walls:
+            if x != 1:
                 return(True)
         return(False)
 
@@ -17,33 +18,48 @@ class Grid():
 
     def generate_grid(self) -> list[list]: #forse si potrebbero usare i generatori
         grid: list[list] = []
-        for x in range(0, self.width):
-            l: list[tuple] = []
-            for y in range(0, self.height):
-                #new_cell = Cell(x, y, {"N":True, "W":True, "S":True, "E":True})
-                coord: tuple[int, int] = ()
-                coord += (x,)
-                coord += (y,)
-                l.append(coord)
-            grid.append(l)
+        for y in range(0, self.height):
+            for x in range(0, self.width):
+                new_cell = Cell(x, y, [1, 1, 1, 1], True)
+                grid.append(new_cell)
         return(grid)
+    
+    def forty_two_pattern(self, grid: list[list]):
+        half_w: int = self.width / 3
+        half_h: int = self.height / 3
+        if (half_h * half_w < 25):
+            raise Exception("Grid too small!")
+        for i in range(len(grid)):
+            curr_x: int = grid[i].x
+            curr_y: int = grid[i].y
+            if ((curr_x >= half_w) & (curr_x < (half_w * 2))) & ((curr_y >= half_h) & (curr_y < (half_h * 2))):
+                grid[i].available = False
+        #for i in range(len(grid)):
+        #    print(grid[i].available)
 
 def ascii_visualizer(height: int, width: int):
     g = Grid(height, width)
     new_grid = g.generate_grid()
+    g.forty_two_pattern(new_grid)
     n_s: str = "---+" #trattino in + perche viene + precisa
     for b in range(g.width - 1):
         n_s += "--+"
     print(n_s)
-    for x in new_grid:
-        w_e: str = "|  "
-        for y in range(g.width):
-            cell = Cell(x, y, {"N":True, "W":True, "S":True, "E":True})
-            if cell.ft_visited() == False:
-                w_e += "|  "
-        print(w_e)
-        print(n_s)
+    for i in range(len(new_grid)):
+        curr_x: int = new_grid[i].x
+        curr_y: int = new_grid[i].y
+        if curr_x == 0:
+            w_e: str = "|  "
+        elif curr_x < (width):
+                if (new_grid[i].ft_visited() == False) & (new_grid[i].available == True):
+                    w_e += "|  "
+                elif (new_grid[i].available != True):
+                    w_e += "|xx"
+        if curr_x == 19:
+            w_e += "|"
+            print(w_e)
+            print(n_s)
 
 if __name__ == "__main__":
     #funzione di parsing per file config
-    ascii_visualizer(20, 15) #aggiungere condizioni di visualizzazione del logo 42 (es. if cell.x == True print(1))
+    ascii_visualizer(15, 20) #aggiungere condizioni di visualizzazione del logo 42 (es. if cell.x == True print(1))
