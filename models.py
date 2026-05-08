@@ -93,8 +93,6 @@ class Grid():
             n: Cell = self.find_neighbour(curr_cell, news)
             if n != curr_cell:
                 curr_cell = n
-
-
     
 def ascii_visualizer(new_grid: list[list], height: int, width: int):
     n_s: str = "---+" #trattino in + perche viene + precisa
