@@ -1,3 +1,5 @@
+import random
+
 class Cell():
     def __init__(self, x: int, y: int, walls: list, available: bool):
         self.x = x
@@ -10,7 +12,6 @@ class Cell():
             if x != 1:
                 return(True)
         return(False)
-
 
 class Grid():
     def __init__(self, height: int, width: int):
@@ -51,35 +52,75 @@ class Grid():
                     if (c == "4") | (c == "2"):
                         cell = self.get_cell(grid, curr_x, curr_y)
                         cell.available = False
-                    #print(curr_x, curr_y, cell.available) 
                     curr_x += 1
                 curr_y += 1
-        #for i in range(len(grid)):
-        #    print(grid[i].available)
 
-def ascii_visualizer(height: int, width: int):
-    g = Grid(height, width)
-    new_grid = g.generate_grid()
-    g.forty_two_pattern(new_grid)
+    def get_start(self) -> Cell:
+            x: int = random.randint(0, self.width)
+            y: int = random.randint(0, self.height)
+            cell: Cell = self.getcell(x, y)
+            if cell.available == True:
+                return (cell)
+
+    def find_neighbour(self, curr_cell: Cell, news: list) -> Cell:
+        wall: str = random.choice(news)
+        if wall == "N":
+            neighbour: Cell = self.get_cell(curr_cell.x, (curr_cell.y - 1))
+            if neighbour.ft_visited() == False:
+                curr_cell.walls[0] = 0
+                neighbour.walls[2] = 0
+            else:
+                return(curr_cell)
+        elif wall == "E":
+            curr_cell.walls[1] = 0
+            neighbour: Cell = self.get_cell((curr_cell.x + 1), curr_cell.y)
+            neighbour.walls[3] = 0
+        elif wall == "S":
+            curr_cell.walls[2] = 0
+            neighbour: Cell = self.get_cell(curr_cell.x, (curr_cell.y + 1))
+            neighbour.walls[0] = 0
+        elif wall == "W":
+            curr_cell.walls[3] = 0
+            neighbour: Cell = self.get_cell((curr_cell.x - 1), curr_cell.y)
+            neighbour.walls[1] = 0
+        return(neighbour)
+
+    def ft_carving(self, grid: list[list]):
+        start: Cell = g.get_start()
+        news: list = ["N", "E", "S", "W"]
+        curr_cell: Cell = start
+        while not n.ft_visited():
+            n: Cell = self.find_neighbour(curr_cell, news)
+            if n != curr_cell:
+                curr_cell = n
+
+
+    
+def ascii_visualizer(new_grid: list[list], height: int, width: int):
     n_s: str = "---+" #trattino in + perche viene + precisa
-    for b in range(g.width - 1):
+    for b in range(width - 1):
         n_s += "--+"
     print(n_s)
-    for i in range(len(new_grid)):
-        curr_x: int = new_grid[i].x
-        curr_y: int = new_grid[i].y
+    for cell in new_grid:
+        curr_x: int = cell.x
+        curr_y: int = cell.y
         if curr_x == 0:
-            w_e: str = "|  "
-        elif curr_x < (width):
-                if (new_grid[i].ft_visited() == False) & (new_grid[i].available == True):
-                    w_e += "|  "
-                elif (new_grid[i].available != True):
-                    w_e += "|xx"
-        if curr_x == 19:
-            w_e += "|"
+            w_e: str = "|"
+        if curr_x < (width):
+                if (cell.ft_visited() == False) & (cell.available == True):
+                    w_e += "  |"
+                elif (cell.available != True):
+                    w_e += "xx|"
+                #elif (cell.ft_visited() == True):
+        if curr_x == (width - 1):
             print(w_e)
             print(n_s)
 
 if __name__ == "__main__":
     #funzione di parsing per file config
-    ascii_visualizer(15, 20) #aggiungere condizioni di visualizzazione del logo 42 (es. if cell.x == True print(1))
+    height = 15
+    width = 21
+    g = Grid(height, width)
+    new_grid = g.generate_grid()
+    g.forty_two_pattern(new_grid)
+    ascii_visualizer(new_grid, height, width)
