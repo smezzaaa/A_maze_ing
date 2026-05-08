@@ -11,6 +11,7 @@ class Cell():
                 return(True)
         return(False)
 
+
 class Grid():
     def __init__(self, height: int, width: int):
         self.height = height
@@ -24,16 +25,35 @@ class Grid():
                 grid.append(new_cell)
         return(grid)
     
+    def get_cell(self, grid: list[list], x: int, y: int) -> Cell:
+        for cell in grid:
+            if (cell.x == x) & (cell.y == y):
+                return cell
+        raise ValueError(f"Cell not found at x={x}, y={y}")
+    
     def forty_two_pattern(self, grid: list[list]):
-        half_w: int = self.width / 3
-        half_h: int = self.height / 3
-        if (half_h * half_w < 25):
+        half_w: int = round(self.width / 3)
+        half_h: int = round(self.height / 3)
+        pattern: list = [
+            "4   222",
+            "4     2",
+            "444 222",
+            "  4 2",
+            "  4 222",
+        ]
+        if (half_h * half_w < 35):
             raise Exception("Grid too small!")
-        for i in range(len(grid)):
-            curr_x: int = grid[i].x
-            curr_y: int = grid[i].y
+        curr_y: int = half_h
+        for s in pattern:
+            curr_x: int = half_w
             if ((curr_x >= half_w) & (curr_x < (half_w * 2))) & ((curr_y >= half_h) & (curr_y < (half_h * 2))):
-                grid[i].available = False
+                for c in s:
+                    if (c == "4") | (c == "2"):
+                        cell = self.get_cell(grid, curr_x, curr_y)
+                        cell.available = False
+                    #print(curr_x, curr_y, cell.available) 
+                    curr_x += 1
+                curr_y += 1
         #for i in range(len(grid)):
         #    print(grid[i].available)
 
